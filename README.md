@@ -2,13 +2,15 @@
 
 Common Lisp CFFI + ECL bindings for [Dear ImGui](https://github.com/ocornut/imgui) using [dear_bindings](https://github.com/dearimgui/dear_bindings). This project provides automatically generated bindings for Dear ImGui. The bindings are generated from the `dcimgui.json` metadata file produced by the dear_bindings Python tool. 
 
-## Clone
+## Installation
 
 `imgui/` and `dear_bindings/` are git submodules, pinned to the revisions the
-committed `dcimgui.*` bindings were generated against.
+committed `dcimgui.*` bindings were generated against. The Quicklisp dist
+archive does not include submodules, so clone recursively into Quicklisp's
+local-projects:
 
 ```bash
-git clone --recursive https://github.com/takeiteasy/cl-dear-imgui
+git clone --recursive https://github.com/takeiteasy/cl-dear-imgui ~/quicklisp/local-projects/cl-dear-imgui
 # or, in an existing checkout:
 git submodule update --init
 ```
