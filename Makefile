@@ -62,7 +62,7 @@ SHIM_OBJS = $(SHIM_SRCS:.c=.o)
 GLFW3WEBGPU_SRC = deps/glfw3webgpu/glfw3webgpu.c
 SDL3WEBGPU_SRC = deps/sdl3webgpu/sdl3webgpu.c
 
-.PHONY: all clean libwgpu-native libglfw
+.PHONY: all clean libwgpu-native libglfw nuklear imgui
 
 all: $(SHIM_LIB) $(GLFW_WEBGPU_LIB) $(SDL3_WEBGPU_LIB)
 
@@ -155,5 +155,14 @@ libwgpu-native:
 # Convenience target: build all dependencies and libraries
 build-all: libglfw libwgpu-native all
 
+# GUI binding libraries (built on demand; not part of `all`)
+nuklear:
+	$(MAKE) -C bindings/nuklear lib
+
+imgui:
+	$(MAKE) -C bindings/imgui native
+
 clean:
 	trash $(SHIM_OBJS) $(SHIM_LIB) $(GLFW_WEBGPU_LIB) $(GLFW_COMBINED_LIB) $(SDL3_WEBGPU_LIB) 2>/dev/null || true
+	-$(MAKE) -C bindings/nuklear clean
+	-$(MAKE) -C bindings/imgui clean

@@ -1,9 +1,10 @@
-NUKLEAR_H   := nuklear.h
+NUKLEAR_DIR := ../../deps/nuklear
+NUKLEAR_H   := $(NUKLEAR_DIR)/nuklear.h
 API_JSON    := nuklear_api.json
 PYTHON      := python3
-SCRIPTS     := scripts
+SCRIPTS     := tools
 CC          := cc
-CFLAGS      := -O2 -I.
+CFLAGS      := -O2 -I$(NUKLEAR_DIR)
 
 UNAME := $(shell uname)
 ifeq ($(UNAME), Darwin)
@@ -39,7 +40,4 @@ $(SHIM_LIB): nuklear_shims.c $(NUKLEAR_H)
 	$(CC) $(SHARED_FLAGS) $(CFLAGS) -o $@ $<
 
 clean:
-	rm -f $(API_JSON) \
-	      package.lisp enums.lisp structs.lisp functions.lisp \
-	      nuklear_shims.c libnuklear.dylib libnuklear.so \
-	      cl-nuklear.asd
+	rm -f $(SHIM_LIB)

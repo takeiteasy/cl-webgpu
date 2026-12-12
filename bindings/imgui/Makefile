@@ -1,4 +1,4 @@
-# Makefile for cl-dear-imgui
+# Makefile for cl-webgpu/imgui-ffi
 # Builds imgui + dcimgui + abi_shim into a shared library.
 #
 # Targets:
@@ -14,14 +14,12 @@
 #   - Windows: brew install mingw-w64 (or apt install g++-mingw-w64-x86-64). Override with WIN_CXX=...
 #   - macOS universal: uses clang++ -target + lipo, no extra tools needed
 
-# imgui/ and dear_bindings/ are git submodules. A non-recursive clone leaves them
-# empty, so guard the build with a clear message rather than a confusing
-# "no rule to make target imgui/imgui.cpp".
-ifeq ($(wildcard imgui/imgui.cpp),)
-  $(error imgui/ submodule is not checked out - run: git submodule update --init)
-endif
+IMGUI_DIR  := ../../deps/imgui
 
-IMGUI_DIR  := imgui
+# The sources live in deps/imgui; fail clearly if the vendored tree is missing.
+ifeq ($(wildcard $(IMGUI_DIR)/imgui.cpp),)
+  $(error $(IMGUI_DIR) is missing - run: ruby dependencies.rb --force imgui)
+endif
 IMGUI_SRCS := $(IMGUI_DIR)/imgui.cpp \
               $(IMGUI_DIR)/imgui_draw.cpp \
               $(IMGUI_DIR)/imgui_tables.cpp \
@@ -31,6 +29,7 @@ LOCAL_SRCS := dcimgui.cpp abi_shim.cpp abi_shim_generated.cpp
 SRCS       := $(IMGUI_SRCS) $(LOCAL_SRCS)
 
 CXXFLAGS   := -std=c++17 -O2 -fPIC -I$(IMGUI_DIR)
+VPATH      := $(IMGUI_DIR)
 
 # ── Native ─────────────────────────────────────────────────────────────────────
 
@@ -69,19 +68,20 @@ MACOS_UNIVERSAL_OUT := libdcimgui-universal.dylib
 
 # ── Object file lists ─────────────────────────────────────────────────────────
 
-native_objs  := $(patsubst %.cpp, build/native/%.o,  $(SRCS))
-linux_objs   := $(patsubst %.cpp, build/linux/%.o,   $(SRCS))
-windows_objs := $(patsubst %.cpp, build/windows/%.o, $(SRCS))
-arm64_objs   := $(patsubst %.cpp, build/arm64/%.o,   $(SRCS))
-x86_64_objs  := $(patsubst %.cpp, build/x86_64/%.o,  $(SRCS))
+native_objs  := $(addprefix build/native/,$(notdir $(SRCS:.cpp=.o)))
+linux_objs   := $(addprefix build/linux/,$(notdir $(SRCS:.cpp=.o)))
+windows_objs := $(addprefix build/windows/,$(notdir $(SRCS:.cpp=.o)))
+arm64_objs   := $(addprefix build/arm64/,$(notdir $(SRCS:.cpp=.o)))
+x86_64_objs  := $(addprefix build/x86_64/,$(notdir $(SRCS:.cpp=.o)))
 
 # ── Top-level targets ─────────────────────────────────────────────────────────
 
 .PHONY: all native linux windows macos-universal clean
 
-all: native linux windows macos-universal
-
+# Default: native host build (matches the documented `make` behaviour).
 native: $(NATIVE_OUT)
+
+all: native linux windows macos-universal
 
 linux: $(LINUX_OUT)
 
