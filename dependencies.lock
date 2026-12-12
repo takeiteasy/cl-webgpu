@@ -89,5 +89,28 @@
       "deps/glfw/CMake/glfw3Config.cmake.in",
       "deps/glfw/CMake/glfw3.pc.in"
     ]
+  },
+  "imgui": {
+    "commit": "d87650dffb37dcd2c79cd8789ef3cb87164c7eda",
+    "files": [
+      "deps/imgui/LICENSE.txt",
+      "deps/imgui/imconfig.h",
+      "deps/imgui/imgui.cpp",
+      "deps/imgui/imgui.h",
+      "deps/imgui/imgui_demo.cpp",
+      "deps/imgui/imgui_draw.cpp",
+      "deps/imgui/imgui_internal.h",
+      "deps/imgui/imgui_tables.cpp",
+      "deps/imgui/imgui_widgets.cpp",
+      "deps/imgui/imstb_rectpack.h",
+      "deps/imgui/imstb_textedit.h",
+      "deps/imgui/imstb_truetype.h"
+    ]
+  },
+  "nuklear": {
+    "commit": "51579550067fc71ea8373bd7ed7c258ce8dbf751",
+    "files": [
+      "deps/nuklear/nuklear.h"
+    ]
   }
 }

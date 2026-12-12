@@ -1,0 +1,4 @@
+bindings/imgui/dcimgui.cpp linguist-vendored
+bindings/imgui/dcimgui.h   linguist-vendored
+deps/imgui/**              linguist-vendored
+deps/nuklear/**            linguist-vendored

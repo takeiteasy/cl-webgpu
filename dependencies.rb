@@ -183,6 +183,33 @@ packages = [
       'glfw3webgpu.{c,h}',
       'CMakeLists.txt'
     ]
+  },
+  {
+    name: 'imgui',
+    repo: 'https://github.com/ocornut/imgui',
+    branch: 'master',
+    commit: 'd87650dffb37dcd2c79cd8789ef3cb87164c7eda',
+    include: [
+      'imgui.cpp',
+      'imgui_draw.cpp',
+      'imgui_tables.cpp',
+      'imgui_widgets.cpp',
+      'imgui_demo.cpp',
+      'imgui.h',
+      'imgui_internal.h',
+      'imconfig.h',
+      'imstb_*.h',
+      'LICENSE.txt'
+    ]
+  },
+  {
+    name: 'nuklear',
+    repo: 'https://github.com/Immediate-Mode-UI/Nuklear',
+    branch: 'master',
+    commit: '51579550067fc71ea8373bd7ed7c258ce8dbf751',
+    include: [
+      'nuklear.h'
+    ]
   }
 ]
 
