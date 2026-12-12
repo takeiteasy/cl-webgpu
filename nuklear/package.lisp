@@ -11,7 +11,7 @@
    #:nuklear-renderer-atlas-null-tex))
 
 ;;; Forward all home symbols from the nuklear package, stripping the "NK-" prefix.
-;;; This runs after cl-nuklear has been loaded (it's a dependency of this system).
+;;; This runs after cl-webgpu/nuklear-ffi has been loaded (a dependency of this system).
 ;;; CFFI struct types keep their nk- prefix in slot-access forms (e.g. (:struct nuklear::nk-rect))
 ;;; since CFFI type keys are symbols — function definitions are forwarded under the stripped name.
 (eval-when (:compile-toplevel :load-toplevel :execute)
