@@ -6,7 +6,7 @@
 
 #-ecl
 (eval-when (:compile-toplevel :load-toplevel :execute)
-  (pushnew (asdf:system-relative-pathname :cl-dear-imgui "./")
+  (pushnew (asdf:component-pathname (asdf:find-system :cl-webgpu/imgui-ffi))
            cffi:*foreign-library-directories*
            :test #'equal))
 

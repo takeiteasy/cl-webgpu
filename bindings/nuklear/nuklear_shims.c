@@ -1,7 +1,7 @@
 /* nuklear_shims.c — Auto-generated C wrappers for struct-by-value functions.
  * Do not edit by hand — regenerate with:
- *   python nuklear2json.py nuklear.h nuklear_api.json
- *   python bindings2lisp.py nuklear_api.json .
+ *   python tools/nuklear2json.py ../../deps/nuklear/nuklear.h nuklear_api.json
+ *   python tools/bindings2lisp.py nuklear_api.json .
  *
  * Compile with -I<path-to-nuklear.h-dir>.
  */

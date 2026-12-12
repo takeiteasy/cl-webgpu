@@ -1,6 +1,6 @@
 // abi_shim_generated.cpp
 // Auto-generated ABI shims — DO NOT EDIT by hand.
-// Regenerate by running cl-dear-imgui/generator.lisp.
+// Regenerate by running cl-webgpu/imgui-ffi/generator.lisp.
 // Expands by-value ImVec2/ImVec4 args to floats; ImTextureRef to pointer.
 
 #include "imgui.h"

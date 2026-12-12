@@ -1,11 +1,11 @@
 ;;;; generator.lisp
-;;;; Standalone generator for cl-dear-imgui CFFI bindings from dcimgui.json
+;;;; Standalone generator for cl-webgpu/imgui-ffi bindings from dcimgui.json
 
-(defpackage #:cl-dear-imgui/generator
+(defpackage #:cl-webgpu/imgui-ffi/generator
   (:use #:cl)
   (:export #:generate-bindings))
 
-(in-package #:cl-dear-imgui/generator)
+(in-package #:cl-webgpu/imgui-ffi/generator)
 
 (defvar *current-metadata* nil
   "Current metadata being processed (for type lookups during generation).")
@@ -784,7 +784,7 @@
                          :if-does-not-exist :create)
       (format cpp "// abi_shim_generated.cpp~%")
       (format cpp "// Auto-generated ABI shims — DO NOT EDIT by hand.~%")
-      (format cpp "// Regenerate by running cl-dear-imgui/generator.lisp.~%")
+      (format cpp "// Regenerate by running cl-webgpu/imgui-ffi/generator.lisp.~%")
       (format cpp "// Expands by-value ImVec2/ImVec4 args to floats; ImTextureRef to pointer.~%~%")
       (format cpp "#include \"imgui.h\"~%")
       (format cpp "#include \"imgui_internal.h\"~%")
@@ -928,7 +928,7 @@
   ;; CFFI version
   (format stream "#-ecl~%")
   (format stream "(eval-when (:compile-toplevel :load-toplevel :execute)~%")
-  (format stream "  (pushnew (asdf:system-relative-pathname :cl-dear-imgui \"./\")~%")
+  (format stream "  (pushnew (asdf:component-pathname (asdf:find-system :cl-webgpu/imgui-ffi))~%")
   (format stream "           cffi:*foreign-library-directories*~%")
   (format stream "           :test #'equal))~%~%")
   (format stream "#-ecl~%")
@@ -1582,5 +1582,5 @@ Used to handle out-pointer parameters that are incorrectly typed as :STRING.")
         (format s "    \"~A(~{~A~^, ~})\"~%" shim-name c-args)
         (format s "    :one-liner t))~%")))))
 
-(format t "~%;; cl-dear-imgui/generator loaded.~%")
-(format t ";; Usage: (cl-dear-imgui/generator:generate-bindings \"dcimgui.json\" \"package.lisp\" \"bindings.lisp\")~%~%")
+(format t "~%;; cl-webgpu/imgui-ffi/generator loaded.~%")
+(format t ";; Usage: (cl-webgpu/imgui-ffi/generator:generate-bindings \"dcimgui.json\" \"package.lisp\" \"bindings.lisp\")~%~%")

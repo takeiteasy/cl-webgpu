@@ -117,13 +117,30 @@
              (unless (uiop:symbol-call :cl-webgpu/wrapper/tests :run-tests)
                (error "cl-webgpu/wrapper/tests: one or more tests failed"))))
 
+(asdf:defsystem #:cl-webgpu/nuklear-ffi
+  :description "CFFI/ECL bindings for the Nuklear immediate-mode GUI library"
+  :author "George Watson <gigolo@hotmail.co.uk>"
+  :license "MIT"
+  :version "0.1.0"
+  :pathname "bindings/nuklear/"
+  :serial t
+  :depends-on (#-ecl :cffi)
+  :components ((:file "package")
+               (:file "library")    ; loads the bundled libnuklear
+               (:file "enums")
+               (:file "structs")
+               (:file "functions")
+               (:file "variadic")   ; Lisp wrappers for printf-style functions
+               (:file "exports")    ; exports every home symbol from the nuklear package
+               (:file "wrapper")))  ; ergonomic with-* lifecycle macros
+
 (asdf:defsystem #:cl-webgpu/nuklear
   :description "Nuklear immediate-mode GUI integration for cl-webgpu"
   :author "George Watson <gigolo@hotmail.co.uk>"
   :license "MIT"
   :version "0.0.1"
   :serial t
-  :depends-on (#:cl-webgpu #:cl-webgpu/wrapper #:cl-nuklear)
+  :depends-on (#:cl-webgpu #:cl-webgpu/wrapper #:cl-webgpu/nuklear-ffi)
   :components ((:module "nuklear"
                 :components
                 ((:file "package")
@@ -162,13 +179,34 @@
                 :components
                 ((:file "sdl3-input")))))
 
+(asdf:defsystem #:cl-webgpu/imgui-ffi
+  :description "CFFI bindings for Dear ImGui (dcimgui)"
+  :author "George Watson <gigolo@hotmail.co.uk>"
+  :license "MIT"
+  :version "0.1.0"
+  :pathname "bindings/imgui/"
+  :serial t
+  :depends-on (#:cffi)
+  :components ((:file "package")
+               (:file "bindings")
+               (:file "shim")))
+
+(asdf:defsystem #:cl-webgpu/imgui-ffi/generator
+  :description "Generator for cl-webgpu/imgui-ffi bindings from dcimgui.json"
+  :author "George Watson <gigolo@hotmail.co.uk>"
+  :license "MIT"
+  :version "0.1.0"
+  :pathname "bindings/imgui/"
+  :depends-on (#:com.inuoe.jzon)
+  :components ((:file "generator")))
+
 (asdf:defsystem #:cl-webgpu/imgui
   :description "Dear ImGui immediate-mode GUI integration for cl-webgpu"
   :author "George Watson <gigolo@hotmail.co.uk>"
   :license "MIT"
   :version "0.0.1"
   :serial t
-  :depends-on (#:cl-webgpu #:cl-webgpu/wrapper #:cl-dear-imgui)
+  :depends-on (#:cl-webgpu #:cl-webgpu/wrapper #:cl-webgpu/imgui-ffi)
   :components ((:module "imgui"
                 :components
                 ((:file "package")

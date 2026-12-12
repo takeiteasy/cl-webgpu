@@ -16,7 +16,6 @@ Writes into <project-root>:
     structs.lisp        — defcstruct / defcunion (#-ecl) / ffi:def-c-struct (#+ecl)
     functions.lisp      — defcfun (#-ecl) / ffi:def-function (#+ecl) for each nk function
     nuklear_shims.c     — thin C wrappers for struct-by-value (CFFI-only, #-ecl)
-    cl-nuklear.asd      — ASDF system definition
 """
 
 import sys
@@ -389,8 +388,8 @@ def gen_shims_c(api: dict) -> str:
     lines = [
         "/* nuklear_shims.c — Auto-generated C wrappers for struct-by-value functions.",
         " * Do not edit by hand — regenerate with:",
-        " *   python nuklear2json.py nuklear.h nuklear_api.json",
-        " *   python bindings2lisp.py nuklear_api.json .",
+        " *   python tools/nuklear2json.py ../../deps/nuklear/nuklear.h nuklear_api.json",
+        " *   python tools/bindings2lisp.py nuklear_api.json .",
         " *",
         " * Compile with -I<path-to-nuklear.h-dir>.",
         " */",
@@ -451,7 +450,7 @@ def gen_library() -> str:
 (in-package :nuklear)
 
 ;;; Foreign library definition.
-;;; Build the shared library first:  make lib
+;;; Build the shared library first:  make nuklear
 ;;; The bundled directory is pushed onto cffi:*foreign-library-directories*
 ;;; at load time so cffi:use-foreign-library finds it automatically.
 
@@ -463,7 +462,7 @@ def gen_library() -> str:
     (t       (:default "libnuklear")))
 
   (eval-when (:load-toplevel :execute)
-    (let ((bundled (asdf:system-relative-pathname :cl-nuklear "")))
+    (let ((bundled (asdf:component-pathname (asdf:find-system :cl-webgpu/nuklear-ffi))))
       (when (probe-file bundled)
         (pushnew (truename bundled) cffi:*foreign-library-directories* :test #'equal))))
 
@@ -474,25 +473,6 @@ def gen_library() -> str:
   ;; ECL: load the shared library via native FFI.
   ;; Adjust the filename/extension for your platform as needed.
   (ffi:load-foreign-library "libnuklear.dylib"))
-"""
-
-
-def gen_asd() -> str:
-    return """\
-(asdf:defsystem "cl-nuklear"
-  :description "CFFI/ECL bindings for the Nuklear immediate-mode GUI library"
-  :version "0.1.0"
-  :license "MIT"
-  :depends-on (#-ecl :cffi)
-  :serial t
-  :components ((:file "package")
-               (:file "library")    ; static — loads libnuklear shared lib
-               (:file "enums")
-               (:file "structs")
-               (:file "functions")
-               (:file "variadic")   ; static — Lisp wrappers for printf-style functions
-               (:file "exports")    ; static — exports all home symbols from the nuklear package
-               (:file "wrapper")))  ; static — ergonomic with-* lifecycle macros
 """
 
 
@@ -515,16 +495,13 @@ def main():
     global UNION_NAMES
     UNION_NAMES = {s["name"] for s in api["structs"] if "union" in s.get("kind", "")}
 
-    (root / "c").mkdir(exist_ok=True)
-
     outputs = {
         root / "package.lisp":    gen_package(),
         root / "library.lisp":    gen_library(),
         root / "enums.lisp":      gen_enums(api),
         root / "structs.lisp":    gen_structs(api),
         root / "functions.lisp":  gen_functions(api),
-        root / "c" / "nuklear_shims.c": gen_shims_c(api),
-        root / "cl-nuklear.asd":  gen_asd(),
+        root / "nuklear_shims.c": gen_shims_c(api),
     }
 
     for path, content in outputs.items():
