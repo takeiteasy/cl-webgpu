@@ -5,12 +5,15 @@ immediate-mode GUI library with the wgpu rendering backend.
 
 ## Dependencies
 
-- `cl-nuklear` — CFFI bindings for Nuklear (symlink into `~/quicklisp/local-projects/`)
+- `cl-webgpu/nuklear-ffi` — bundled CFFI/ECL bindings for Nuklear (see
+  [nuklear-bindings.md](nuklear-bindings.md))
 - `cl-webgpu/wrapper` — CLOS wrapper layer
+
+Build the native library once with `make nuklear` from the repo root.
 
 ## Symbol forwarding
 
-All symbols from `cl-nuklear` (package `nuklear`) are forwarded into `cl-webgpu/nuklear`
+All symbols from the `nuklear` package are forwarded into `cl-webgpu/nuklear`
 with the `NK-` prefix stripped. For example:
 
 - `nuklear:nk-begin` → `cl-webgpu/nuklear:begin`

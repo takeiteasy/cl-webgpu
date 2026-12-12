@@ -6,14 +6,7 @@ Common Lisp FFI bindings for [WebGPU](https://www.w3.org/TR/webgpu/) via [wgpu-n
 
 ## Installation
 
-From the takeiteasy Quicklisp dist, which is served over HTTPS so Quicklisp needs [ql-https](https://github.com/takeiteasy/ql-dist#install):
-
-```lisp
-(ql-dist:install-dist "https://takeiteasy.github.io/ql-dist/dist/takeiteasy.txt")
-(ql:quickload :cl-webgpu)
-```
-
-Or clone into Quicklisp's local-projects:
+Clone into Quicklisp's local-projects (there is no Quicklisp dist):
 
 ```sh
 git clone https://github.com/takeiteasy/cl-webgpu ~/quicklisp/local-projects/cl-webgpu
@@ -27,8 +20,8 @@ git clone https://github.com/takeiteasy/cl-webgpu ~/quicklisp/local-projects/cl-
 - **GLFW 3** — for the GLFW windowed examples (install via Homebrew, apt, etc.)
 - **SDL 3** — for the SDL3 windowed examples (`cl-webgpu/sdl3`); see [docs/sdl3.md](docs/sdl3.md)
 - **C compiler** (`cc` / `clang` / `gcc`)
-- **cl-nuklear** — required for `cl-webgpu/nuklear` only; symlink `../cl-nuklear` into `~/quicklisp/local-projects/`
-- **cl-dear-imgui** — required for `cl-webgpu/imgui` only; symlink `../cl-dear-imgui` into `~/quicklisp/local-projects/` and build its native lib (`git submodule update --init && make` in that repo)
+- **Nuklear** — vendored header in `deps/nuklear/`; `make nuklear` builds the bindings library
+- **Dear ImGui** — vendored sources in `deps/imgui/`; `make imgui` builds the bindings library (needs a C++ compiler)
 
 ## Building
 
@@ -53,7 +46,18 @@ make        # builds libwebgpu_shim + libglfw3webgpu + libSDL3_webgpu in shim/
 
 The shim wraps functions that pass structs by value (e.g. `WGPUStringView`), which CFFI handles poorly. On macOS the shim uses `-undefined dynamic_lookup`, so it resolves wgpu-native symbols at runtime.
 
-### 3. Load in Lisp
+### 3. Build the GUI binding libraries (optional)
+
+```bash
+make nuklear   # Nuklear bindings -> bindings/nuklear/libnuklear.*
+make imgui     # Dear ImGui bindings -> bindings/imgui/libdcimgui.*
+```
+
+These are not part of `make`, so the core build needs no C++ compiler. See
+[docs/nuklear-bindings.md](docs/nuklear-bindings.md) and
+[docs/imgui-bindings.md](docs/imgui-bindings.md).
+
+### 4. Load in Lisp
 
 ```lisp
 (ql:quickload :cl-webgpu)
@@ -94,11 +98,13 @@ The shim wraps functions that pass structs by value (e.g. `WGPUStringView`), whi
 | `cl-webgpu/wrapper` | CLOS wrapper layer — easy-to-use API |
 | `cl-webgpu/headless` | Offscreen render target + PNG readback, no window/display server (requires `zpng`) |
 | `cl-webgpu/shader` | WGSL shader DSL |
-| `cl-webgpu/nuklear` | Nuklear immediate-mode GUI backend (requires `cl-nuklear`) |
+| `cl-webgpu/nuklear-ffi` | Nuklear CFFI/ECL bindings — see [docs/nuklear-bindings.md](docs/nuklear-bindings.md) |
+| `cl-webgpu/nuklear` | Nuklear immediate-mode GUI backend |
 | `cl-webgpu/nuklear-input-common` | Shared Nuklear input plumbing for the per-backend glue systems |
 | `cl-webgpu/nuklear-glfw-glue` | GLFW mouse/keyboard/scroll input wiring for `cl-webgpu/nuklear` |
 | `cl-webgpu/nuklear-sdl3-glue` | SDL3 mouse/keyboard/scroll input wiring for `cl-webgpu/nuklear` |
-| `cl-webgpu/imgui` | Dear ImGui immediate-mode GUI backend (requires `cl-dear-imgui`) — see [docs/imgui.md](docs/imgui.md) |
+| `cl-webgpu/imgui-ffi` | Dear ImGui CFFI bindings — see [docs/imgui-bindings.md](docs/imgui-bindings.md) |
+| `cl-webgpu/imgui` | Dear ImGui immediate-mode GUI backend — see [docs/imgui.md](docs/imgui.md) |
 | `cl-webgpu/imgui-input-common` | Shared Dear ImGui input plumbing for the per-backend glue systems |
 | `cl-webgpu/imgui-glfw-glue` | GLFW mouse/keyboard/scroll/text input wiring for `cl-webgpu/imgui` |
 | `cl-webgpu/imgui-sdl3-glue` | SDL3 mouse/keyboard/scroll/text input wiring for `cl-webgpu/imgui` |
@@ -252,6 +258,10 @@ in `deps/webgpu/`. After updating headers:
 (cl-webgpu/codegen:generate)
 ```
 
+The Nuklear and Dear ImGui bindings have their own generators; see
+[nuklear-bindings.md](docs/nuklear-bindings.md#regenerating-the-bindings) and
+[imgui-bindings.md](docs/imgui-bindings.md#regenerating-the-bindings).
+
 ## License
 
 ### Dependencies + vendored
@@ -263,9 +273,9 @@ in `deps/webgpu/`. After updating headers:
 - [glfw3](https://github.com/glfw/glfw) [ZLIB](https://github.com/glfw/glfw/blob/master/LICENSE)
 - [sdl3webgpu](https://github.com/eliemichel/sdl3webgpu) [MIT](https://github.com/eliemichel/sdl3webgpu/blob/main/LICENSE.txt) (vendored in `deps/sdl3webgpu/`, for `cl-webgpu/sdl3`)
 - [SDL3](https://github.com/libsdl-org/SDL) [ZLIB](https://github.com/libsdl-org/SDL/blob/main/LICENSE.txt)
-- [Nuklear](https://github.com/Immediate-Mode-UI/Nuklear) [MIT](https://github.com/Immediate-Mode-UI/Nuklear/blob/master/LICENSE) (via [cl-nuklear](https://github.com/takeiteasy/cl-nuklear), for `cl-webgpu/nuklear`)
-- [Dear ImGui](https://github.com/ocornut/imgui) [MIT](https://github.com/ocornut/imgui/blob/master/LICENSE.txt) (via [cl-dear-imgui](https://github.com/takeiteasy/cl-dear-imgui), for `cl-webgpu/imgui`)
-- Dependencies: [cl-glfw3](https://github.com/AlexCharlton/cl-glfw3) (for `cl-webgpu/glfw`), [cl-sdl3](https://github.com/ellisvelo/cl-sdl3) (for `cl-webgpu/sdl3`), [cl-dear-imgui](https://github.com/takeiteasy/cl-dear-imgui) (for `cl-webgpu/imgui`), [zpng](https://github.com/xach/zpng) (for `cl-webgpu/headless`), cffi, bordeaux-threads, alexandria, cl-ppcre, uiop
+- [Nuklear](https://github.com/Immediate-Mode-UI/Nuklear) [MIT](https://github.com/Immediate-Mode-UI/Nuklear/blob/master/LICENSE) (vendored in `deps/nuklear/`, for `cl-webgpu/nuklear-ffi`)
+- [Dear ImGui](https://github.com/ocornut/imgui) [MIT](https://github.com/ocornut/imgui/blob/master/LICENSE.txt) (vendored in `deps/imgui/`, for `cl-webgpu/imgui-ffi`)
+- Dependencies: [cl-glfw3](https://github.com/AlexCharlton/cl-glfw3) (for `cl-webgpu/glfw`), [cl-sdl3](https://github.com/ellisvelo/cl-sdl3) (for `cl-webgpu/sdl3`), [zpng](https://github.com/xach/zpng) (for `cl-webgpu/headless`), cffi, bordeaux-threads, alexandria, cl-ppcre, uiop
 
 ```text
 The MIT License (MIT)

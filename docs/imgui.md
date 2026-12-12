@@ -1,15 +1,14 @@
 # cl-webgpu/imgui — Dear ImGui GUI Backend
 
 `cl-webgpu/imgui` integrates [Dear ImGui](https://github.com/ocornut/imgui)
-(1.92, via [cl-dear-imgui](https://github.com/takeiteasy/cl-dear-imgui)) with
-the wgpu rendering backend. It is the immediate-mode-GUI peer of
-[`cl-webgpu/nuklear`](nuklear.md).
+(1.92, vendored in `deps/imgui/`) with the wgpu rendering backend. It is the
+immediate-mode-GUI peer of [`cl-webgpu/nuklear`](nuklear.md).
 
 ## Dependencies
 
-- `cl-dear-imgui` — CFFI bindings for Dear ImGui via dear_bindings. Symlink
-  `../cl-dear-imgui` into `~/quicklisp/local-projects/`, and build its native
-  library first (`cd ../cl-dear-imgui && git submodule update --init && make`).
+- `cl-webgpu/imgui-ffi` — bundled CFFI bindings for Dear ImGui; see
+  [imgui-bindings.md](imgui-bindings.md). Build the native library once with
+  `make imgui`.
 - `cl-webgpu/wrapper` — the CLOS wrapper layer.
 
 ## No symbol forwarding — use a local nickname
