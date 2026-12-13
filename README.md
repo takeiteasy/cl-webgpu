@@ -1,6 +1,10 @@
 # cl-webgpu
 
+> [!WARNING]
 > **Work in progress.** This project is under development; expect missing features and breaking changes.
+
+> [!NOTE]
+> This project was made largely or entirely with AI.
 
 Common Lisp FFI bindings for [WebGPU](https://www.w3.org/TR/webgpu/) via [wgpu-native](https://github.com/gfx-rs/wgpu-native).
 
